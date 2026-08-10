@@ -1,24 +1,24 @@
 .container {
   width: min(100% - 2rem, var(--content-width));
+  min-width: 0;
   margin-inline: auto;
-}
-
-.wideSize {
-  width: min(100% - 2rem, 84rem);
 }
 
 .stack {
   display: flex;
+  min-width: 0;
   flex-direction: column;
 }
 
 .cluster {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
 }
 
 .grid {
   display: grid;
+  min-width: 0;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min)), 1fr));
 }
 
@@ -59,7 +59,6 @@
 }
 
 .section {
-  scroll-margin-block-start: 1rem;
   padding-block: clamp(3.5rem, 8vw, 7rem);
 }
 

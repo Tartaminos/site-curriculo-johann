@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { ActionLink } from "@/components/ui/action-link";
-import type { Action, NavigationItem } from "@/domain/content";
+import type { NavigationItem } from "@/domain/content";
 
 import styles from "./site-header.module.css";
 
 interface MobileNavigationProps {
-  readonly action?: Action;
+  readonly closeLabel?: string;
   readonly items: readonly NavigationItem[];
+  readonly menuLabel?: string;
+  readonly navigationLabel?: string;
 }
 
-export function MobileNavigation({ action, items }: MobileNavigationProps) {
+export function MobileNavigation({ closeLabel = "Fechar menu", items, menuLabel = "Menu", navigationLabel = "Navegação móvel" }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -21,6 +22,15 @@ export function MobileNavigation({ action, items }: MobileNavigationProps) {
     setIsOpen(false);
     buttonRef.current?.focus();
   }
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") handleClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   return (
     <div className={styles.mobileNavigation}>
@@ -32,11 +42,11 @@ export function MobileNavigation({ action, items }: MobileNavigationProps) {
         ref={buttonRef}
         type="button"
       >
-        Menu
+        {menuLabel}
       </button>
       {isOpen ? (
         <div className={styles.mobilePanel} id="mobile-menu">
-          <nav aria-label="Navegação móvel">
+          <nav aria-label={navigationLabel}>
             <ul className={styles.navigationList}>
               {items.map((item) => (
                 <li key={item.id}>
@@ -47,9 +57,8 @@ export function MobileNavigation({ action, items }: MobileNavigationProps) {
               ))}
             </ul>
           </nav>
-          {action ? <ActionLink action={action} /> : null}
           <button className={styles.closeButton} onClick={handleClose} type="button">
-            Fechar menu
+            {closeLabel}
           </button>
         </div>
       ) : null}

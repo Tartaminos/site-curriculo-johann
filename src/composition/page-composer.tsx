@@ -6,16 +6,14 @@ interface PageComposerProps {
 }
 
 export function PageComposer({ page }: PageComposerProps) {
+  const header = page.sections.find((section) => section.type === "site-header");
+
   return (
     <>
       <a className="skipLink" href="#main-content">
-        Pular para o conteúdo principal
+        {page.skipLinkLabel ?? "Pular para o conteúdo principal"}
       </a>
-      {page.sections.map((section) =>
-        section.type === "site-header" ? (
-          <div key={section.id}>{renderSection(section)}</div>
-        ) : null,
-      )}
+      {header ? renderSection(header) : null}
       <main id="main-content">
         {page.sections.map((section) =>
           section.type !== "site-header" && section.type !== "site-footer" ? (

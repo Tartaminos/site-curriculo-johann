@@ -17,8 +17,8 @@ export const defaultTheme = {
     error: "#a12121",
   },
   typography: {
-    body: "var(--font-body), system-ui, sans-serif",
-    display: "var(--font-display), Georgia, serif",
+    body: "system-ui, sans-serif",
+    display: "Georgia, serif",
     normalWeight: "400",
     strongWeight: "700",
   },

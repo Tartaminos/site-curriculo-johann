@@ -15,7 +15,8 @@ export function ContentImage({ className, image }: ContentImageProps) {
       alt={image.decorative ? "" : image.alt}
       className={`${styles.image} ${className ?? ""}`}
       height={image.height}
-      priority={image.priority}
+      preload={image.preload}
+      sizes={image.sizes}
       src={image.src}
       width={image.width}
     />

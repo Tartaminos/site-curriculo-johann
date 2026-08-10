@@ -1,9 +1,8 @@
 import type {
   PageSection,
-  PresetSectionBlueprint,
-  SectionContentEntry,
 } from "@/domain/sections";
 import type { NavigationItem } from "@/domain/content";
+import type { SiteLocale } from "@/domain/site";
 
 export interface PageSeo {
   readonly title?: string;
@@ -11,6 +10,10 @@ export interface PageSeo {
   readonly canonicalPath?: string;
   readonly image?: `/${string}`;
   readonly isIndexable?: boolean;
+  readonly locale?: string;
+  readonly alternateLanguages?: Readonly<
+    Partial<Record<SiteLocale | "x-default", `/${string}` | "/">>
+  >;
 }
 
 export interface PageDefinition {
@@ -20,18 +23,14 @@ export interface PageDefinition {
   readonly sections: readonly PageSection[];
   readonly navigation: readonly NavigationItem[];
   readonly seo?: PageSeo;
-}
-
-export interface PresetDefinition {
-  readonly id: "services" | "commerce" | "professional";
-  readonly home: readonly PresetSectionBlueprint[];
+  readonly skipLinkLabel?: string;
 }
 
 export interface PageSource {
   readonly id: string;
   readonly route: `/${string}` | "/";
   readonly title: string;
-  readonly content: readonly SectionContentEntry[];
-  readonly explicitSections?: readonly PageSection[];
+  readonly explicitSections: readonly PageSection[];
   readonly seo?: PageSeo;
+  readonly skipLinkLabel?: string;
 }

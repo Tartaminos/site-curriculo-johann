@@ -8,7 +8,9 @@
 - saída: `out`;
 - trailing slash: habilitado;
 - imagens: locais e sem otimizador em runtime;
-- variável obrigatória no host: `SITE_DEPLOY_ENV=preview` ou `production`.
+- variável obrigatória no host: `SITE_DEPLOY_ENV=preview` ou `production`;
+- em produção, `SITE_BASE_URL` deve conter a origem HTTPS definitiva sem path,
+  por exemplo `https://curriculo.example.org`.
 
 Localmente, a ausência da variável assume `local`. `local` e `preview` produzem
 `noindex, nofollow`; `production` permite indexação e rejeita domínio
@@ -30,7 +32,8 @@ npm run test:e2e
 3. Configure publish directory como `out`.
 4. Configure Node `20.19.4`.
 5. Em deploy previews, use `SITE_DEPLOY_ENV=preview`.
-6. Em produção, use `SITE_DEPLOY_ENV=production`.
+6. Em produção, use `SITE_DEPLOY_ENV=production` e configure `SITE_BASE_URL`
+   com a origem HTTPS definitiva, sem path.
 
 Não configure rewrite SPA para `index.html`; o export possui HTML por rota e
 404 real.
@@ -42,6 +45,8 @@ Não configure rewrite SPA para `index.html`; o export possui HTML por rota e
 3. Configure build command `npm run build` e output directory `out`.
 4. Configure Node `20.19.4`.
 5. Use `SITE_DEPLOY_ENV=preview` nos previews e `production` no ambiente final.
+6. No ambiente final, configure `SITE_BASE_URL` com a origem HTTPS definitiva,
+   sem path.
 
 ## Quando parar de usar export estático
 

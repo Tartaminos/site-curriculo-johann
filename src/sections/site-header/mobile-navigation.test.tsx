@@ -25,4 +25,23 @@ describe("mobile navigation", () => {
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("closes with Escape and restores focus to the trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <MobileNavigation
+        items={[{ id: "contact", label: "Contato", href: "#contact" }]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Menu" });
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+
+    expect(
+      screen.queryByRole("navigation", { name: "Navegação móvel" }),
+    ).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
 });

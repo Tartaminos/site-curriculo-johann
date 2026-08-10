@@ -2,7 +2,8 @@ interface BaseImageAsset {
   readonly src: `/${string}`;
   readonly width: number;
   readonly height: number;
-  readonly priority?: boolean;
+  readonly preload?: boolean;
+  readonly sizes?: string;
 }
 
 export interface InformativeImageAsset extends BaseImageAsset {

@@ -1,8 +1,7 @@
-# Business Site Template
+# Site-currículo de Johann Simon Hoffmann
 
-Template estático e configurável para sites de negócios locais. Cada cliente recebe
-um repositório independente criado com **Use this template**; não há multi-tenancy
-nem sincronização automática com o template depois da criação.
+Site profissional bilíngue, estático e orientado a recrutamento. A rota `/`
+publica o conteúdo em Português do Brasil e `/en/` publica a versão em Inglês.
 
 ## Stack e requisitos
 
@@ -18,7 +17,7 @@ Use o lockfile oficial:
 npm ci
 ```
 
-## Início rápido
+## Desenvolvimento e validação
 
 ```bash
 npm run dev
@@ -32,66 +31,32 @@ npm run test:e2e
 ```
 
 `SITE_DEPLOY_ENV` aceita `local`, `preview` ou `production`. A ausência assume
-`local`; somente `production` permite indexação e exige que
-`src/site/config/site-settings.ts` use o domínio definitivo.
+`local`; somente `production` permite indexação. Builds de produção também
+exigem `SITE_BASE_URL` com a origem HTTPS definitiva, sem path, por exemplo
+`https://curriculo.example.org`.
 
-Durante `npm run dev`, o botão flutuante da home abre o modo de demonstração.
-Ele navega entre `/demo/services/`, `/demo/commerce/` e
-`/demo/professional/`, cada qual uma página estática independente. O controle
-não aparece na home de produção; as rotas demonstrativas permanecem
-`noindex, nofollow` e fora do sitemap.
+## Estrutura
 
-Os três destinos reutilizam o mesmo conteúdo fictício do cliente. Portanto,
-nome, telefone, marca e textos compartilhados não mudam ao trocar o preset:
-o que muda é a composição, a ordem e as variantes de apresentação.
-
-## Arquitetura resumida
-
-- `src/site`: configuração, conteúdo, tema, páginas e SEO concretos do cliente;
+- `src/site/content`: conteúdo profissional localizado e links públicos;
+- `src/site/pages/resume.ts`: composições explícitas PT-BR e EN-US;
 - `src/domain`: contratos independentes de React e Next.js;
 - `src/components`: primitives de UI e layout;
-- `src/sections`: seções compartilhadas, incluindo portfólio visual;
-- `src/presets`: blueprints `services`, `commerce` e `professional`;
-- `src/composition`: resolução, validação, catálogo e renderização;
-- `src/app`: adaptação fina ao App Router;
-- `public`: marca, imagens, ícones e documentos deliberadamente públicos.
-
-Tema define identidade visual; preset define apresentação e ordem padrão. Seções
-são habilitadas pela presença na lista ordenada, nunca por flags `show*`.
-
-Os presets `services` e `professional` demonstram a seção opcional de
-portfólio; `commerce` preserva somente sua vitrine de produtos. Os trabalhos
-fictícios ficam em `src/site/content/portfolio.ts` e devem ser substituídos ou
-removidos ao criar um cliente.
+- `src/sections`: seções do currículo;
+- `src/composition`: validação, catálogo e renderização;
+- `src/app`: adaptação fina ao App Router e metadata;
+- `public`: foto e bandeiras deliberadamente públicas.
 
 As referências normativas são [arquitetura](docs/ARCHITECTURE.md),
-[guideline](docs/CODING_GUIDELINES.md) e
-[specs aprovadas](docs/specs/README.md), nessa ordem.
+[guidelines](docs/CODING_GUIDELINES.md) e a
+[spec aprovada](docs/specs/01-site-curriculo-johann.md), nessa ordem.
 
-## Criar um cliente
+## Conteúdo e publicação
 
-Siga [o guia operacional](docs/NEW_CLIENT.md). Ele cobre configuração do negócio,
-conteúdo, presets, tema, assets, composição, SEO, validações, publicação e
-manutenção.
+Fatos profissionais permanecem equivalentes entre os idiomas. Links públicos
+compartilhados ficam centralizados em
+`src/site/content/professional-links.ts`. A foto pública deve permanecer sem
+metadados sensíveis.
 
-## Testes e qualidade
-
-- Vitest: validações, resolvers, tema, SEO, componentes e os três presets;
-- Testing Library: comportamento acessível do menu;
-- Playwright: export estático, navegação, mobile, 404 e erros de runtime;
-- axe: verificação automatizada sem suppressions;
-- GitHub Actions: npm reprodutível, lint, tipos, testes, build e E2E.
-
-Consulte o [registro de acessibilidade](docs/ACCESSIBILITY_AUDIT.md).
-
-## Deploy
-
-O resultado é portátil entre hosts de arquivos estáticos. Consulte
-[Netlify e Cloudflare Pages](docs/DEPLOYMENT.md). Nenhum token, domínio ou
-credencial deve ser versionado.
-
-## Evolução
-
-Formulários, autenticação, banco, pagamentos, CMS, APIs e outras funcionalidades
-dinâmicas não fazem parte desta versão. Uma necessidade real exige nova spec e
-reavaliação da estratégia de runtime/deploy.
+O resultado é portátil entre hosts de arquivos estáticos. Consulte o
+[guia de deploy](docs/DEPLOYMENT.md). Nenhum token, domínio ou credencial deve
+ser versionado.

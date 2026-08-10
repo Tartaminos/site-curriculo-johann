@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 
-import type { Address, OpeningHours, SocialLink } from "@/domain/business";
 import type { PageDefinition } from "@/domain/pages";
-import type { SeoConfiguration } from "@/domain/seo";
-import type { BusinessIdentity, DeployEnvironment } from "@/domain/site";
+import type { PersonStructuredData, SeoConfiguration } from "@/domain/seo";
+import type { DeployEnvironment } from "@/domain/site";
 
 function withTrailingSlash(path: string): string {
   if (path === "/") return "/";
@@ -36,19 +35,27 @@ export function resolveMetadata({
     page.seo?.canonicalPath ?? page.route,
   );
   const image = page.seo?.image ?? seo.socialImage;
+  const languages = page.seo?.alternateLanguages
+    ? Object.fromEntries(
+        Object.entries(page.seo.alternateLanguages).map(([locale, path]) => [
+          locale,
+          resolveCanonical(baseUrl, path),
+        ]),
+      )
+    : undefined;
 
   return {
     metadataBase: new URL(baseUrl),
     title: { default: title, template: seo.titleTemplate },
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages },
     robots: { index: isIndexable, follow: isIndexable },
     openGraph: {
       type: "website",
       title,
       description,
       url: canonical,
-      locale: seo.locale,
+      locale: page.seo?.locale ?? seo.locale,
       images: image ? [{ url: image }] : undefined,
     },
     twitter: {
@@ -60,54 +67,16 @@ export function resolveMetadata({
   };
 }
 
-interface StructuredDataInput {
-  readonly address?: Address;
-  readonly baseUrl: string;
-  readonly business: BusinessIdentity;
-  readonly logoPath?: `/${string}`;
-  readonly openingHours: readonly OpeningHours[];
-  readonly sameAs: readonly SocialLink[];
-  readonly type: SeoConfiguration["structuredDataType"];
-}
-
-export function createStructuredData({
-  address,
-  baseUrl,
-  business,
-  logoPath,
-  openingHours,
-  sameAs,
-  type,
-}: StructuredDataInput) {
+export function createPersonStructuredData(person: PersonStructuredData) {
   return {
     "@context": "https://schema.org",
-    "@type": type,
-    "@id": `${baseUrl}#business`,
-    name: business.name,
-    description: business.shortDescription,
-    url: baseUrl,
-    telephone: business.phone,
-    email: business.email,
-    logo: logoPath ? new URL(logoPath, baseUrl).toString() : undefined,
-    address: address
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: `${address.street}, ${address.number}`,
-          addressLocality: address.city,
-          addressRegion: address.region,
-          postalCode: address.postalCode,
-          addressCountry: address.country,
-        }
-      : undefined,
-    openingHoursSpecification: openingHours
-      .filter((entry) => !entry.isClosed)
-      .map((entry) => ({
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: entry.days,
-        opens: entry.opens,
-        closes: entry.closes,
-      })),
-    sameAs: sameAs.map((link) => link.href),
+    "@type": "Person",
+    "@id": `${person.url}#person`,
+    name: person.name,
+    jobTitle: person.jobTitle,
+    url: person.url,
+    sameAs: person.sameAs,
+    alumniOf: person.alumniOf?.map((name) => ({ "@type": "EducationalOrganization", name })),
   };
 }
 

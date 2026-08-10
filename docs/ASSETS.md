@@ -5,10 +5,8 @@ privados, dados pessoais desnecessários ou documentos internos nesse diretório
 
 ## Organização
 
-- `public/brand`: logos e marcas;
 - `public/images`: imagens editoriais;
-- `public/icons`: ícones locais realmente usados;
-- `public/documents`: arquivos deliberadamente públicos.
+- `public/flags`: bandeiras locais do seletor de idioma.
 
 Use nomes descritivos em `kebab-case`, sem espaços ou sufixos como `final-final`.
 Otimize arquivos antes do commit e escolha dimensões adequadas ao uso.
@@ -19,9 +17,9 @@ altura. Imagens redundantes usam `decorative: true` e recebem alt vazio na
 renderização. URLs remotas não são aceitas pelo contrato inicial.
 
 Imagens opcionais podem ser omitidas; a seção deve continuar compreensível.
-Somente mídia crítica no primeiro viewport deve usar `priority`.
+Somente mídia crítica no primeiro viewport deve usar `preload`.
 
-## Imagens de portfólio
+## Fotografias
 
 Use somente imagens cujo direito de publicação e autorização adequada tenham
 sido confirmados pelo responsável pelo site. Fotografias de clientes, rostos,
@@ -35,5 +33,5 @@ implementa gestão de consentimento; essa responsabilidade permanece com o
 cliente e com quem publica o conteúdo.
 
 Otimize as imagens para o tamanho de exibição, preserve largura e altura reais
-no contrato e prefira formatos adequados à web. O portfólio aceita proporções
-horizontais, verticais e quadradas sem exigir recorte uniforme.
+no contrato e prefira formatos adequados à web. A foto profissional atual usa
+recorte visual quadrado sem modificar a proporção do arquivo original.

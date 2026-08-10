@@ -1,228 +1,73 @@
-import type { PageDefinition, PageSource, PresetDefinition } from "@/domain/pages";
-import type {
-  PageSection,
-  PresetSectionBlueprint,
-  SectionContentEntry,
-} from "@/domain/sections";
 import type { NavigationItem } from "@/domain/content";
+import type { PageDefinition, PageSource } from "@/domain/pages";
+import type { PageSection } from "@/domain/sections";
 
-function assertSameType(
-  blueprint: PresetSectionBlueprint,
-  content: SectionContentEntry,
+function validateItems(
+  section: Extract<
+    PageSection,
+    { readonly type: "experience" | "skills" | "projects" | "education" }
+  >,
 ): void {
-  if (blueprint.type !== content.type) {
-    throw new Error(
-      `Section "${blueprint.id}" expected type "${blueprint.type}" but received "${content.type}".`,
-    );
-  }
-}
-
-function validateFeaturedId(
-  sectionId: string,
-  collectionName: string,
-  featuredId: string | undefined,
-  items: readonly { readonly id: string }[],
-): void {
-  if (!featuredId) {
-    return;
-  }
-  if (!items.some((item) => item.id === featuredId)) {
-    throw new Error(
-      `Section "${sectionId}" references unknown ${collectionName} id "${featuredId}".`,
-    );
-  }
-}
-
-function validatePortfolioItems(
-  sectionId: string,
-  items: readonly {
-    readonly id: string;
-    readonly title: string;
-    readonly description?: string;
-    readonly category?: string;
-    readonly image: { readonly alt: string };
-  }[],
-): void {
-  if (items.length === 0) {
-    throw new Error(`Section "${sectionId}" requires at least one portfolio item.`);
+  if (section.items.length === 0) {
+    throw new Error(`Section "${section.id}" requires at least one item.`);
   }
 
   const ids = new Set<string>();
-  for (const item of items) {
+  for (const item of section.items) {
     if (!item.id.trim()) {
-      throw new Error(`Section "${sectionId}" has a portfolio item with an empty id.`);
+      throw new Error(`Section "${section.id}" has an item with an empty id.`);
     }
     if (ids.has(item.id)) {
-      throw new Error(
-        `Section "${sectionId}" has duplicate portfolio item id "${item.id}".`,
-      );
+      throw new Error(`Section "${section.id}" has duplicate item id "${item.id}".`);
     }
     ids.add(item.id);
+  }
 
-    if (!item.title.trim()) {
-      throw new Error(
-        `Section "${sectionId}" portfolio item "${item.id}" requires a title.`,
-      );
+  if (section.type === "experience") {
+    for (const item of section.items) {
+      if (
+        !item.company.trim() ||
+        !item.role.trim() ||
+        !item.startDate.trim() ||
+        item.achievements.length === 0 ||
+        item.achievements.some((achievement) => !achievement.trim())
+      ) {
+        throw new Error(`Section "${section.id}" experience "${item.id}" is incomplete.`);
+      }
     }
-    if (!item.image.alt.trim() || item.image.alt.trim().toLowerCase() === "foto do trabalho") {
-      throw new Error(
-        `Section "${sectionId}" portfolio item "${item.id}" requires a descriptive alt text.`,
-      );
+  }
+
+  if (section.type === "skills") {
+    for (const item of section.items) {
+      if (!item.name.trim() || item.items.length === 0 || item.items.some((skill) => !skill.trim())) {
+        throw new Error(`Section "${section.id}" skill group "${item.id}" is incomplete.`);
+      }
     }
-    for (const [field, value] of [
-      ["title", item.title],
-      ["description", item.description],
-      ["category", item.category],
-    ] as const) {
-      if (value !== undefined && /<\/?[a-z][\s\S]*>/i.test(value)) {
-        throw new Error(
-          `Section "${sectionId}" portfolio item "${item.id}" ${field} must not contain HTML.`,
-        );
+  }
+
+  if (section.type === "projects") {
+    for (const item of section.items) {
+      if (
+        !item.name.trim() ||
+        !item.description.trim() ||
+        item.technologies.length === 0 ||
+        item.technologies.some((technology) => !technology.trim())
+      ) {
+        throw new Error(`Section "${section.id}" project "${item.id}" is incomplete.`);
+      }
+    }
+  }
+
+  if (section.type === "education") {
+    for (const item of section.items) {
+      if (!item.institution.trim() || !item.course.trim()) {
+        throw new Error(`Section "${section.id}" education entry "${item.id}" is incomplete.`);
       }
     }
   }
 }
 
-function resolvePortfolioSection(
-  section: Extract<PageSection, { readonly type: "portfolio" }>,
-): Extract<PageSection, { readonly type: "portfolio" }> {
-  validatePortfolioItems(section.id, section.items);
-  validateFeaturedId(
-    section.id,
-    "portfolio item",
-    section.featuredPortfolioItemId,
-    section.items,
-  );
-
-  if (section.variant === "featured" && !section.featuredPortfolioItemId) {
-    throw new Error(
-      `Section "${section.id}" uses the featured portfolio variant without a featuredPortfolioItemId.`,
-    );
-  }
-
-  if (!section.featuredPortfolioItemId) {
-    return section;
-  }
-
-  return {
-    ...section,
-    variant: "featured",
-    items: [
-      ...section.items.filter(
-        (item) => item.id === section.featuredPortfolioItemId,
-      ),
-      ...section.items.filter(
-        (item) => item.id !== section.featuredPortfolioItemId,
-      ),
-    ],
-  };
-}
-
-function resolveSection(
-  blueprint: PresetSectionBlueprint,
-  content: SectionContentEntry,
-): PageSection {
-  assertSameType(blueprint, content);
-
-  switch (blueprint.type) {
-    case "site-header":
-      if (content.type !== "site-header") throw new Error("Unreachable section mismatch.");
-      return { ...content, variant: blueprint.variant, isNavigable: blueprint.isNavigable };
-    case "hero":
-      if (content.type !== "hero") throw new Error("Unreachable section mismatch.");
-      return {
-        ...content,
-        variant:
-          blueprint.variant === "split" || content.image ? blueprint.variant : "centered",
-        isNavigable: blueprint.isNavigable,
-      };
-    case "services":
-      if (content.type !== "services") throw new Error("Unreachable section mismatch.");
-      if (content.items.length === 0) {
-        throw new Error(`Section "${content.id}" requires at least one service.`);
-      }
-      validateFeaturedId(
-        content.id,
-        "service",
-        content.featuredServiceId,
-        content.items,
-      );
-      return {
-        ...content,
-        variant: content.featuredServiceId ? "featured" : blueprint.variant,
-        isNavigable: blueprint.isNavigable,
-      };
-    case "product-showcase":
-      if (content.type !== "product-showcase") throw new Error("Unreachable section mismatch.");
-      if (content.items.length === 0) {
-        throw new Error(`Section "${content.id}" requires at least one product.`);
-      }
-      validateFeaturedId(
-        content.id,
-        "product",
-        content.featuredProductId,
-        content.items,
-      );
-      return {
-        ...content,
-        variant: content.featuredProductId ? "spotlight" : blueprint.variant,
-        isNavigable: blueprint.isNavigable,
-      };
-    case "portfolio":
-      if (content.type !== "portfolio") throw new Error("Unreachable section mismatch.");
-      return resolvePortfolioSection({
-        ...content,
-        variant: content.featuredPortfolioItemId ? "featured" : blueprint.variant,
-        isNavigable: blueprint.isNavigable,
-      });
-    case "about":
-      if (content.type !== "about") throw new Error("Unreachable section mismatch.");
-      return {
-        ...content,
-        variant: content.image ? "media" : "text",
-        isNavigable: blueprint.isNavigable,
-      };
-    case "highlights":
-      if (content.type !== "highlights") throw new Error("Unreachable section mismatch.");
-      return { ...content, variant: blueprint.variant, isNavigable: blueprint.isNavigable };
-    case "professional-profile":
-      if (content.type !== "professional-profile") {
-        throw new Error("Unreachable section mismatch.");
-      }
-      return {
-        ...content,
-        variant: content.professional.image ? "portrait" : "credentials",
-        isNavigable: blueprint.isNavigable,
-      };
-    case "testimonials":
-      if (content.type !== "testimonials") throw new Error("Unreachable section mismatch.");
-      validateFeaturedId(
-        content.id,
-        "testimonial",
-        content.featuredTestimonialId,
-        content.items,
-      );
-      return {
-        ...content,
-        variant: content.featuredTestimonialId ? "featured" : blueprint.variant,
-        isNavigable: blueprint.isNavigable,
-      };
-    case "contact":
-      if (content.type !== "contact") throw new Error("Unreachable section mismatch.");
-      if (content.channels.length === 0 && !content.address) {
-        throw new Error(`Section "${content.id}" requires contact information.`);
-      }
-      return { ...content, variant: blueprint.variant, isNavigable: blueprint.isNavigable };
-    case "call-to-action":
-      if (content.type !== "call-to-action") throw new Error("Unreachable section mismatch.");
-      return { ...content, variant: blueprint.variant, isNavigable: blueprint.isNavigable };
-    case "site-footer":
-      if (content.type !== "site-footer") throw new Error("Unreachable section mismatch.");
-      return { ...content, variant: blueprint.variant, isNavigable: blueprint.isNavigable };
-  }
-}
-
-function validateUniqueSectionIds(pageId: string, sections: readonly PageSection[]): void {
+function validateSections(pageId: string, sections: readonly PageSection[]): void {
   const ids = new Set<string>();
   for (const section of sections) {
     if (!section.id.trim()) {
@@ -232,6 +77,15 @@ function validateUniqueSectionIds(pageId: string, sections: readonly PageSection
       throw new Error(`Page "${pageId}" has duplicate section id "${section.id}".`);
     }
     ids.add(section.id);
+
+    switch (section.type) {
+      case "experience":
+      case "skills":
+      case "projects":
+      case "education":
+        validateItems(section);
+        break;
+    }
   }
 
   if (sections[0]?.type !== "site-header") {
@@ -240,29 +94,28 @@ function validateUniqueSectionIds(pageId: string, sections: readonly PageSection
   if (sections.at(-1)?.type !== "site-footer") {
     throw new Error(`Page "${pageId}" must end with exactly one site footer.`);
   }
-  if (sections.filter((section) => section.type === "site-header").length !== 1) {
-    throw new Error(`Page "${pageId}" must contain exactly one site header.`);
-  }
-  if (sections.filter((section) => section.type === "site-footer").length !== 1) {
-    throw new Error(`Page "${pageId}" must contain exactly one site footer.`);
-  }
-  if (sections.filter((section) => section.type === "hero").length !== 1) {
-    throw new Error(`Page "${pageId}" must contain exactly one primary hero.`);
+  for (const [type, label] of [
+    ["site-header", "site header"],
+    ["hero", "primary hero"],
+    ["site-footer", "site footer"],
+  ] as const) {
+    if (sections.filter((section) => section.type === type).length !== 1) {
+      throw new Error(`Page "${pageId}" must contain exactly one ${label}.`);
+    }
   }
 }
 
 function getNavigation(sections: readonly PageSection[]): readonly NavigationItem[] {
   const header = sections.find((section) => section.type === "site-header");
-  if (!header || header.type !== "site-header") {
-    return [];
-  }
+  if (!header || header.type !== "site-header") return [];
+
   const navigableIds = new Set(
     sections.filter((section) => section.isNavigable).map((section) => section.id),
   );
   const navigationIds = new Set<string>();
   for (const item of header.navigation) {
     if (!item.id.trim() || !item.label.trim() || !item.href.trim()) {
-      throw new Error(`Navigation item fields must not be empty.`);
+      throw new Error("Navigation item fields must not be empty.");
     }
     if (navigationIds.has(item.id)) {
       throw new Error(`Navigation contains duplicate item id "${item.id}".`);
@@ -277,55 +130,15 @@ function getNavigation(sections: readonly PageSection[]): readonly NavigationIte
   return header.navigation;
 }
 
-export function resolvePage(
-  source: PageSource,
-  preset: PresetDefinition,
-): PageDefinition {
-  if (source.explicitSections) {
-    const explicitSections = source.explicitSections.map((section) =>
-      section.type === "portfolio" ? resolvePortfolioSection(section) : section,
-    );
-    validateUniqueSectionIds(source.id, explicitSections);
-    return {
-      id: source.id,
-      route: source.route,
-      title: source.title,
-      sections: explicitSections,
-      navigation: getNavigation(explicitSections),
-      seo: source.seo,
-    };
-  }
-
-  const contentById = new Map(source.content.map((entry) => [entry.id, entry]));
-  const sections: PageSection[] = [];
-
-  for (const blueprint of preset.home) {
-    const content = contentById.get(blueprint.id);
-    if (!content) {
-      if (blueprint.isOptional) {
-        continue;
-      }
-      throw new Error(
-        `Page "${source.id}" is missing content for ${blueprint.type} section "${blueprint.id}".`,
-      );
-    }
-    sections.push(resolveSection(blueprint, content));
-    contentById.delete(blueprint.id);
-  }
-
-  if (contentById.size > 0) {
-    throw new Error(
-      `Page "${source.id}" contains orphan content: ${[...contentById.keys()].join(", ")}.`,
-    );
-  }
-
-  validateUniqueSectionIds(source.id, sections);
+export function resolvePage(source: PageSource): PageDefinition {
+  validateSections(source.id, source.explicitSections);
   return {
     id: source.id,
     route: source.route,
     title: source.title,
-    sections,
-    navigation: getNavigation(sections),
+    sections: source.explicitSections,
+    navigation: getNavigation(source.explicitSections),
     seo: source.seo,
+    skipLinkLabel: source.skipLinkLabel,
   };
 }

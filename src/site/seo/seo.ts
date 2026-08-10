@@ -1,10 +1,9 @@
 import type { SeoConfiguration } from "@/domain/seo";
 
 export const seo = {
-  defaultTitle: "Estúdio Horizonte",
-  titleTemplate: "%s | Estúdio Horizonte",
+  defaultTitle: "Johann Simon Hoffmann | Engenheiro de Software",
+  titleTemplate: "%s | Johann Simon Hoffmann",
   defaultDescription:
-    "Soluções claras e cuidadosas para negócios que valorizam relações duradouras.",
+    "Engenheiro de Software com mais de 5 anos de experiência em backend e full stack.",
   locale: "pt_BR",
-  structuredDataType: "ProfessionalService",
 } as const satisfies SeoConfiguration;

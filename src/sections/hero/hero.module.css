@@ -1,7 +1,23 @@
 .hero {
-  min-height: min(46rem, calc(100svh - 5rem));
   display: grid;
-  align-items: center;
+  place-items: center;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.portrait {
+  width: min(11rem, 48vw);
+  max-width: 11rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.centeredText > * {
+  width: 100%;
+  margin-inline: auto;
 }
 
 .eyebrow {
@@ -9,4 +25,13 @@
   font-weight: var(--font-strong);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.role {
+  max-width: 48rem;
+  color: var(--color-action);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2);
+  font-weight: var(--font-strong);
+  line-height: 1.3;
 }

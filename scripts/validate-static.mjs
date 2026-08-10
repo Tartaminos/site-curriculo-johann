@@ -4,16 +4,13 @@ import path from "node:path";
 const outputDirectory = path.resolve(process.cwd(), "out");
 const requiredFiles = [
   "index.html",
+  "en/index.html",
   "404.html",
   "robots.txt",
   "sitemap.xml",
-  "brand/brand-mark.svg",
-  "images/portfolio/estante-sob-medida.webp",
-  "images/portfolio/jardim-de-patio.webp",
-  "images/portfolio/colecao-de-bolos.webp",
-  "demo/services/index.html",
-  "demo/commerce/index.html",
-  "demo/professional/index.html",
+  "flags/br.svg",
+  "flags/us.svg",
+  "images/johann.jpeg",
 ];
 
 for (const relativePath of requiredFiles) {
@@ -22,51 +19,43 @@ for (const relativePath of requiredFiles) {
   }
 }
 
-const html = readFileSync(path.join(outputDirectory, "index.html"), "utf8");
-for (const expected of [
-  'lang="pt-BR"',
-  'rel="canonical"',
-  'type="application/ld+json"',
-  'id="main-content"',
+for (const removedPath of [
+  "demo",
+  "brand/brand-mark.svg",
+  "images/portfolio/colecao-de-bolos.webp",
+  "images/portfolio/estante-sob-medida.webp",
+  "images/portfolio/jardim-de-patio.webp",
 ]) {
-  if (!html.includes(expected)) {
-    throw new Error(`Static home does not include ${expected}.`);
+  if (existsSync(path.join(outputDirectory, removedPath))) {
+    throw new Error(`Static output still contains removed template content "${removedPath}".`);
   }
 }
 
-if (html.includes("Alternar preset de demonstração")) {
-  throw new Error("Static home must not include the preset demo switcher.");
-}
-
-const demoExpectations = {
-  services: ['id="services"', 'id="portfolio"'],
-  commerce: ['id="products"'],
-  professional: ['id="profile"', 'id="portfolio"'],
-};
-
-for (const [presetId, expectedSections] of Object.entries(demoExpectations)) {
-  const demoHtml = readFileSync(
-    path.join(outputDirectory, "demo", presetId, "index.html"),
-    "utf8",
-  );
-
+for (const [relativePath, language, portraitAlt] of [
+  ["index.html", "pt-BR", "Retrato de Johann Simon Hoffmann usando fones de ouvido."],
+  ["en/index.html", "en-US", "Portrait of Johann Simon Hoffmann wearing headphones."],
+]) {
+  const html = readFileSync(path.join(outputDirectory, relativePath), "utf8");
   for (const expected of [
-    'name="robots" content="noindex, nofollow"',
-    "Alternar preset de demonstração",
-    ...expectedSections,
+    `lang="${language}"`,
+    'rel="canonical"',
+    'type="application/ld+json"',
+    '"@type":"Person"',
+    'id="main-content"',
+    'src="/images/johann.jpeg"',
+    `alt="${portraitAlt}"`,
+    'href="https://wa.me/5519982828418"',
+    'rel="noopener noreferrer"',
   ]) {
-    if (!demoHtml.includes(expected)) {
-      throw new Error(
-        `Static ${presetId} demo does not include ${expected}.`,
-      );
+    if (!html.includes(expected)) {
+      throw new Error(`Static ${language} home does not include ${expected}.`);
     }
   }
 
-  if (demoHtml.includes('type="application/ld+json"')) {
-    throw new Error(`Static ${presetId} demo must not include JSON-LD.`);
-  }
-  if (presetId === "commerce" && demoHtml.includes('id="portfolio"')) {
-    throw new Error("Static commerce demo must not include portfolio.");
+  for (const forbidden of ["Estúdio Horizonte", '"@type":"LocalBusiness"']) {
+    if (html.includes(forbidden)) {
+      throw new Error(`Static ${language} home includes forbidden content ${forbidden}.`);
+    }
   }
 }
 

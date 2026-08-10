@@ -1,13 +1,11 @@
-import type { Address, ContactChannel, OpeningHours } from "@/domain/business";
 import type {
   Action,
-  Highlight,
+  EducationEntry,
+  LanguageOption,
   NavigationItem,
-  PortfolioItem,
-  Product,
-  Professional,
-  Service,
-  Testimonial,
+  ProfessionalExperience,
+  SkillGroup,
+  TechnicalProject,
 } from "@/domain/content";
 import type { ImageAsset } from "@/domain/assets";
 
@@ -20,6 +18,13 @@ export interface SiteHeaderSection extends SectionBase {
   readonly type: "site-header";
   readonly variant: "standard" | "compact";
   readonly businessName: string;
+  readonly homeHref?: "/" | "/en/";
+  readonly navigationLabel?: string;
+  readonly mobileNavigationLabel?: string;
+  readonly menuLabel?: string;
+  readonly closeMenuLabel?: string;
+  readonly languages?: readonly LanguageOption[];
+  readonly languageNavigationLabel?: string;
   readonly logo?: ImageAsset;
   readonly navigation: readonly NavigationItem[];
   readonly action?: Action;
@@ -30,37 +35,10 @@ export interface HeroSection extends SectionBase {
   readonly variant: "centered" | "split";
   readonly eyebrow?: string;
   readonly title: string;
+  readonly role?: string;
   readonly description: string;
   readonly actions: readonly Action[];
   readonly image?: ImageAsset;
-}
-
-export interface ServicesSection extends SectionBase {
-  readonly type: "services";
-  readonly variant: "grid" | "featured";
-  readonly title: string;
-  readonly description?: string;
-  readonly items: readonly Service[];
-  readonly featuredServiceId?: string;
-}
-
-export interface ProductShowcaseSection extends SectionBase {
-  readonly type: "product-showcase";
-  readonly variant: "grid" | "spotlight";
-  readonly title: string;
-  readonly description?: string;
-  readonly items: readonly Product[];
-  readonly featuredProductId?: string;
-}
-
-export interface PortfolioSection extends SectionBase {
-  readonly type: "portfolio";
-  readonly variant: "grid" | "featured";
-  readonly title: string;
-  readonly description?: string;
-  readonly items: readonly PortfolioItem[];
-  readonly featuredPortfolioItemId?: string;
-  readonly action?: Action;
 }
 
 export interface AboutSection extends SectionBase {
@@ -71,41 +49,9 @@ export interface AboutSection extends SectionBase {
   readonly image?: ImageAsset;
 }
 
-export interface HighlightsSection extends SectionBase {
-  readonly type: "highlights";
-  readonly variant: "cards" | "inline";
-  readonly title: string;
-  readonly items: readonly Highlight[];
-}
-
-export interface ProfessionalProfileSection extends SectionBase {
-  readonly type: "professional-profile";
-  readonly variant: "portrait" | "credentials";
-  readonly title: string;
-  readonly professional: Professional;
-}
-
-export interface TestimonialsSection extends SectionBase {
-  readonly type: "testimonials";
-  readonly variant: "grid" | "featured";
-  readonly title: string;
-  readonly items: readonly Testimonial[];
-  readonly featuredTestimonialId?: string;
-}
-
 export interface ContactSection extends SectionBase {
   readonly type: "contact";
-  readonly variant: "split" | "compact";
-  readonly title: string;
-  readonly description?: string;
-  readonly channels: readonly ContactChannel[];
-  readonly address?: Address;
-  readonly openingHours: readonly OpeningHours[];
-}
-
-export interface CallToActionSection extends SectionBase {
-  readonly type: "call-to-action";
-  readonly variant: "banner" | "panel";
+  readonly variant: "compact";
   readonly title: string;
   readonly description?: string;
   readonly action: Action;
@@ -116,46 +62,53 @@ export interface SiteFooterSection extends SectionBase {
   readonly variant: "standard" | "compact";
   readonly businessName: string;
   readonly description?: string;
-  readonly navigation: readonly NavigationItem[];
-  readonly channels: readonly ContactChannel[];
+  readonly legalNotice?: string;
+}
+
+export interface ExperienceSection extends SectionBase {
+  readonly type: "experience";
+  readonly variant: "timeline" | "stacked";
+  readonly title: string;
+  readonly description?: string;
+  readonly items: readonly ProfessionalExperience[];
+}
+
+export interface SkillsSection extends SectionBase {
+  readonly type: "skills";
+  readonly variant: "groups" | "compact";
+  readonly title: string;
+  readonly description?: string;
+  readonly items: readonly SkillGroup[];
+}
+
+export interface ProjectsSection extends SectionBase {
+  readonly type: "projects";
+  readonly variant: "grid" | "featured";
+  readonly title: string;
+  readonly description?: string;
+  readonly items: readonly TechnicalProject[];
+  readonly repositoryLabel: string;
+  readonly liveLabel: string;
+  readonly newWindowLabel: string;
+}
+
+export interface EducationSection extends SectionBase {
+  readonly type: "education";
+  readonly variant: "list" | "timeline";
+  readonly title: string;
+  readonly description?: string;
+  readonly items: readonly EducationEntry[];
 }
 
 export type PageSection =
   | SiteHeaderSection
   | HeroSection
-  | ServicesSection
-  | ProductShowcaseSection
-  | PortfolioSection
   | AboutSection
-  | HighlightsSection
-  | ProfessionalProfileSection
-  | TestimonialsSection
   | ContactSection
-  | CallToActionSection
-  | SiteFooterSection;
+  | SiteFooterSection
+  | ExperienceSection
+  | SkillsSection
+  | ProjectsSection
+  | EducationSection;
 
 export type SectionType = PageSection["type"];
-export type SectionVariant<T extends SectionType> = Extract<
-  PageSection,
-  { readonly type: T }
->["variant"];
-
-export type SectionContentEntry = {
-  readonly [T in SectionType]: Omit<
-    Extract<PageSection, { readonly type: T }>,
-    "id" | "type" | "variant" | "isNavigable"
-  > & {
-    readonly id: string;
-    readonly type: T;
-  };
-}[SectionType];
-
-export type PresetSectionBlueprint = {
-  readonly [T in SectionType]: {
-    readonly id: string;
-    readonly type: T;
-    readonly variant: SectionVariant<T>;
-    readonly isNavigable?: boolean;
-    readonly isOptional?: boolean;
-  };
-}[SectionType];

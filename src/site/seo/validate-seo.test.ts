@@ -8,7 +8,6 @@ const seo: SeoConfiguration = {
   titleTemplate: "%s | Business",
   defaultDescription: "Business description",
   locale: "pt_BR",
-  structuredDataType: "LocalBusiness",
 };
 
 describe("SEO configuration", () => {

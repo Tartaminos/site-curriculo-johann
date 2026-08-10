@@ -1,0 +1,11 @@
+.section > div { width: min(100% - 32px, var(--content-width)); }
+.list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); padding: 0; list-style: none; }
+.list > li { flex: 1 1 18rem; max-width: 24rem; }
+.compact > li { max-width: 100%; }
+.list h3 { margin-block-end: var(--space-3); font-family: var(--font-display); font-size: var(--font-size-2); text-align: center; }
+.items { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); padding: 0; list-style: none; }
+.items li { width: fit-content; max-width: 100%; min-width: 0; padding: 0.35rem clamp(8px, calc(14px - 0.175rem), 0.7rem); overflow-wrap: break-word; word-break: normal; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); background: var(--color-background); text-align: center; }
+
+@media (max-width: 35.99rem) {
+  .list > li > div { padding-inline: clamp(4px, calc(36px - 1rem), 1.25rem); }
+}

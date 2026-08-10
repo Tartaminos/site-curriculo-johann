@@ -9,18 +9,12 @@ interface ChildrenProps {
   readonly className?: string;
 }
 
-interface ContainerProps extends ChildrenProps {
-  readonly size?: "content" | "wide";
-}
-
 export function Container({
   children,
   className,
-  size = "content",
-}: ContainerProps) {
-  const sizeClass = size === "wide" ? styles.wideSize : "";
+}: ChildrenProps) {
   return (
-    <div className={`${styles.container} ${sizeClass} ${className ?? ""}`}>
+    <div className={`${styles.container} ${className ?? ""}`}>
       {children}
     </div>
   );

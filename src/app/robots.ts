@@ -12,6 +12,8 @@ export default function robots(): MetadataRoute.Robots {
       allow: isProduction ? "/" : undefined,
       disallow: isProduction ? undefined : "/",
     },
-    sitemap: new URL("/sitemap.xml", site.settings.baseUrl).toString(),
+    sitemap: isProduction
+      ? new URL("/sitemap.xml", site.settings.baseUrl).toString()
+      : undefined,
   };
 }

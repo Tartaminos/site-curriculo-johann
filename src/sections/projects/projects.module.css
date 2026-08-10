@@ -1,0 +1,18 @@
+.section > div { width: min(100% - 32px, var(--content-width)); }
+.list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); padding: 0; list-style: none; }
+.list > li { min-width: 0; max-width: 24rem; flex: 1 1 19rem; }
+.project, .project > * { min-width: 0; max-width: 100%; overflow-wrap: break-word; word-break: normal; }
+.featured > li { max-width: 100%; }
+.project { display: grid; gap: var(--space-3); }
+.project h3 { font-family: var(--font-display); font-size: var(--font-size-2); line-height: 1.2; }
+.technologies { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+.technologies li { color: var(--color-action); font-weight: var(--font-strong); }
+.highlights { display: grid; gap: var(--space-1); padding: 0; list-style: none; }
+.highlights > li { position: relative; min-width: 0; max-width: 100%; padding-inline-start: 16px; overflow-wrap: break-word; word-break: normal; }
+.highlights > li::before { position: absolute; inset-block-start: 0; inset-inline-start: 1px; content: "•"; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.newWindow { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 35.99rem) {
+  .list > li > div { padding-inline: clamp(4px, calc(36px - 1rem), 1.25rem); }
+}

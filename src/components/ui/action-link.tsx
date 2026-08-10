@@ -32,7 +32,11 @@ export function ActionLink({
       target={isExternal ? "_blank" : undefined}
     >
       {action.label}
-      {isExternal ? <span className={styles.newWindow}> (abre em nova aba)</span> : null}
+      {isExternal ? (
+        <span className={styles.newWindow}>
+          {` (${action.newWindowLabel ?? "abre em nova aba"})`}
+        </span>
+      ) : null}
     </a>
   );
 }
